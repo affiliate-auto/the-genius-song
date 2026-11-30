@@ -26,3 +26,8 @@
 - Added redacted diagnostics to pages-account.ps1. Direct Cloudflare user-token verification also returned HTTP 401/status rejected. Basic format checks found no internal whitespace, non-ASCII characters, Bearer prefix or 32-hex token-ID-shaped value. No credential value, prefix, token identifier or raw provider response was printed or recorded.
 - The checks do not establish whether the secret is incorrect, revoked, expired or restricted by token conditions. Do not claim that simply adding permissions will resolve this; token validity itself could not be confirmed. Owner must privately confirm/copy a valid active token secret for the account and current PC restrictions. Never use another application's cached identity or search alternate local secret stores.
 - No production or dashboard deployment, project creation, DNS mutation or key rotation occurred in this resumed attempt. Prepared source and its earlier validation remain intact. Context and diagnostic improvements are backed up on the feature branch, not main.
+
+## 2026-11-30 15:23:15 IST - PC release attempt
+- Source revision: 61c8f7f05e14d2e7049bc6c4f8bfc649d3f75e72.
+- Outcome: Upload returned success and published metadata/body verification passed.
+- Artifact retained at: C:\Ai Projects\AA\AA Codex\the-genius-song-production\.releases\cce753d3bf7b487c9edc78d7c63c4553\site.
