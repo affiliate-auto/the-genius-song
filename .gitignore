@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.releases/
+.wrangler/
+.env
+.env.*
+.cloudflare.local
