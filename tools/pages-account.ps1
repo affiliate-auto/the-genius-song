@@ -27,6 +27,23 @@ try {
     } catch {
         $status = 0
         if ($_.Exception.Response) { $status = [int]$_.Exception.Response.StatusCode }
+        # Diagnose the selected identity without showing token values or provider payloads.
+        $shape = [PSCustomObject]@{
+            contains_whitespace = [bool]($env:CLOUDFLARE_API_TOKEN -match '\s')
+            contains_non_ascii = [bool]($env:CLOUDFLARE_API_TOKEN -match '[^\x21-\x7e]')
+            contains_bearer_prefix = [bool]($env:CLOUDFLARE_API_TOKEN -match '^Bearer\b')
+            resembles_token_id_not_secret = [bool]($env:CLOUDFLARE_API_TOKEN -match '^[a-fA-F0-9]{32}$')
+        }
+        $tokenCheck = [PSCustomObject]@{http=0;status='unavailable'}
+        try {
+            $verified = Invoke-RestMethod -Uri 'https://api.cloudflare.com/client/v4/user/tokens/verify' -Method Get -Headers @{Authorization="Bearer $env:CLOUDFLARE_API_TOKEN"} -MaximumRedirection 0 -TimeoutSec 30
+            $tokenCheck.http = 200
+            if ($verified.result.status -in @('active','disabled','expired')) { $tokenCheck.status = $verified.result.status }
+        } catch {
+            if ($_.Exception.Response) { $tokenCheck.http = [int]$_.Exception.Response.StatusCode }
+            $tokenCheck.status = 'rejected'
+        }
+        [PSCustomObject]@{token_shape=$shape;token_check=$tokenCheck;shared_login_used=$false} | ConvertTo-Json -Compress
         throw "Existing-project verification failed (HTTP $status). No upload performed; shared login was not used."
     }
     $p = $answer.result
